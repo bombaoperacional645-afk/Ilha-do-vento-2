@@ -1,0 +1,21 @@
+name: Gerar APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar
+        run: |
+          if [ ! -f Cargo.toml ]; then
+            unzip -q "$(ls *.zip | head -1)" -d _src
+            cd "$(dirname "$(find _src -name Cargo.toml | head -1)")"
+          fi
+          bash android/build-apk.sh
+          cp out/ilha-do-vento.apk "$GITHUB_WORKSPACE/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ilha-do-vento-apk
+          path: ilha-do-vento.apk
